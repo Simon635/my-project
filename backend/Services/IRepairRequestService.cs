@@ -5,9 +5,9 @@ namespace backend.Services;
 
 public interface IRepairRequestService
 {
-    Task<RepairRequest> CreateAsync(CreateRepairRequestRequest request, int createdByUserId);
+    Task<(RepairRequest? Request, string? Error)> CreateAsync(CreateRepairRequestRequest request, int createdByUserId);
     Task<List<RepairRequest>> GetAllAsync();
     Task<RepairRequest?> GetByIdAsync(int id);
-    Task<RepairRequest?> AssignAsync(int id, int assigneeUserId);
+    Task<(RepairRequest? Request, string? Error)> AssignAsync(int id, int assigneeUserId);
     Task<(RepairRequest? Request, string? Error)> UpdateStatusAsync(int id, string status);
 }

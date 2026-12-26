@@ -1,8 +1,7 @@
 <script setup>
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { createTicket, getTickets } from '../api/tickets'
-import { items } from '../ticketsStore'
+import { createTicket } from '../api/tickets'
 
 const router = useRouter()
 
@@ -61,21 +60,11 @@ async function onCreate() {
   isSubmitting.value = true
 
   try {
-    const createdItem = await createTicket({
+    await createTicket({
       title: result.title,
       siteId: result.siteId,
       description: result.description,
     })
-
-    // Обновляем общий список данными из API.
-    // Если повторная загрузка не удалась, всё равно сохраняем
-    // полученную от API созданную запись в текущем интерфейсе.
-    try {
-      const data = await getTickets()
-      items.value = data
-    } catch {
-      items.value.unshift(createdItem)
-    }
 
     form.title = ''
     form.siteId = ''

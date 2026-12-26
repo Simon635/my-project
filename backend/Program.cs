@@ -8,6 +8,8 @@ using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<backend.Exceptions.GlobalExceptionHandler>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -57,6 +59,9 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
 // Учебные аккаунты: хеши создаются при первом запуске.
 using (var scope = app.Services.CreateScope())
 {
@@ -65,6 +70,7 @@ using (var scope = app.Services.CreateScope())
 
     foreach (var (login, password) in new[]
     {
+        ("teacher", "Teacher123!"),
         ("dispatcher", "Dispatcher123!"),
         ("technician", "Technician123!")
     })

@@ -86,15 +86,22 @@ Backend находится в каталоге `backend`.
 
 ### Запуск Backend
 
+Перед первым запуском создайте локальный файл конфигурации из примера:
+
+    cp backend/appsettings.Development.json.example backend/appsettings.Development.json
+
+Укажите в `backend/appsettings.Development.json` параметры подключения к PostgreSQL.
+Не добавляйте этот локальный файл в Git. Для хранения паролей рекомендуется использовать .NET User Secrets.
+
 Из корня репозитория:
 
     cd backend
     dotnet restore
-    dotnet run
+    dotnet run --launch-profile http
 
-API: http://localhost:5001
+API: http://localhost:5000
 
-Swagger: http://localhost:5001/swagger
+Swagger: http://localhost:5000/swagger
 
 ### Служебные маршруты
 
@@ -149,7 +156,7 @@ Swagger: http://localhost:5001/swagger
 
 ### Postman
 
-Коллекция запросов находится в `postman/Lab-08.postman_collection.json`.
+Коллекция запросов находится в `docs/api-collection/Lab-08.postman_collection.json`.
 
 Для импорта открой Postman → Import → выбери JSON-файл коллекции.
 
@@ -256,9 +263,10 @@ Swagger: http://localhost:5001/swagger
 ### Актуальные адреса приложения
 
 - Frontend: `http://localhost:5173`
-- Backend API: `http://localhost:5001`
+- Backend API (учебный профиль): `http://localhost:5000`
+- Backend API (локальный профиль macOS): `http://localhost:5001`
 
-Порт `5001` используется вместо `5000`, поскольку стандартный порт 5000 занят системным сервисом macOS.
+Для стандартного запуска используется профиль `http` на порту 5000. Если порт 5000 занят системной службой macOS, используй профиль `local-mac` на порту 5001 командой `dotnet run --launch-profile local-mac`. В таком случае укажи `VITE_API_BASE_URL=http://localhost:5001` в `frontend/.env`.
 
 ### Документация лабораторной работы
 
@@ -278,7 +286,19 @@ Swagger: http://localhost:5001/swagger
 1. Создать базу PostgreSQL `multimedia_repair`.
 2. В каталоге `backend` настроить `ConnectionStrings:Default` через `dotnet user-secrets set`.
 3. Выполнить `dotnet ef database update` из каталога `backend`.
-4. Запустить backend командой `dotnet run` из `backend`.
+4. Запустить backend командой `dotnet run --launch-profile http` из `backend`. На macOS при занятом порте 5000 используй `dotnet run --launch-profile local-mac`.
 5. Запустить frontend командами `npm install` и `npm run dev` из `frontend`.
 
-Адрес frontend: `http://localhost:5173`. Адрес API: `http://localhost:5001`. Для frontend используется `VITE_USE_MOCK=false`.
+Адрес frontend: `http://localhost:5173`. Адрес API: `http://localhost:5000` для профиля `http` или `http://localhost:5001` для `local-mac`. Для frontend используется `VITE_USE_MOCK=false`.
+
+## Учебные аккаунты
+
+Для локальной демонстрации после запуска backend:
+
+| Роль | Логин | Пароль |
+|---|---|---|
+| Преподаватель | `teacher` | `Teacher123!` |
+| Диспетчер | `dispatcher` | `Dispatcher123!` |
+| Техник | `technician` | `Technician123!` |
+
+Это демонстрационные данные учебного проекта. Не используйте их в production.

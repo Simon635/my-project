@@ -55,14 +55,41 @@ public class AuthController(
 
     [Authorize]
     [HttpGet("me")]
-    public IActionResult Me()
+    public async Task<IActionResult> Me()
     {
+        var id = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var user = await db.Users.AsNoTracking()
+            .Where(x => x.Id == id)
+            .Select(x => new { x.Id, x.Login, x.Name, x.Role })
+            .FirstOrDefaultAsync();
+
+        if (user is null) return Unauthorized();
+
         return Ok(new
         {
-            id = User.FindFirstValue(ClaimTypes.NameIdentifier),
-            login = User.Identity?.Name,
-            role = User.FindFirstValue(ClaimTypes.Role)
+            id = user.Id,
+            login = user.Login,
+            name = user.Name,
+            role = user.Role
         });
+    }
+
+    [Authorize]
+    [HttpGet("technicians")]
+    public async Task<IActionResult> Technicians()
+    {
+        var technicians = await db.Users
+            .AsNoTracking()
+            .Where(x => x.Role == "Technician")
+            .Select(x => new
+            {
+                id = x.Id,
+                name = x.Name,
+                login = x.Login
+            })
+            .ToListAsync();
+
+        return Ok(technicians);
     }
 
     [HttpPost("logout")]

@@ -1,19 +1,34 @@
 const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'
 
 async function request(url, options = {}) {
-    const response = await fetch(`${baseUrl}${url}`, {
-        credentials: 'include',
-        ...options,
-        headers: {
-            ...(options.headers || {}),
-        },
-    })
+    let response
+
+    try {
+        response = await fetch(`${baseUrl}${url}`, {
+            credentials: 'include',
+            ...options,
+            headers: {
+                ...(options.headers || {}),
+            },
+        })
+    } catch {
+        throw new Error('Нет связи с сервером')
+    }
+
+    if (response.status === 401) {
+        if (window.location.pathname !== '/login') {
+            window.location.assign('/login')
+        }
+        const error = new Error('Необходима авторизация')
+        error.status = 401
+        throw error
+    }
 
     if (!response.ok) {
         const error = new Error(
-            response.status === 401 ? 'Необходима авторизация' :
             response.status === 403 ? 'Недостаточно прав' :
             response.status === 400 ? 'Проверьте введённые данные' :
+            response.status === 409 ? 'Операция конфликтует с текущим состоянием заявки' :
             'Ошибка API'
         )
         error.status = response.status

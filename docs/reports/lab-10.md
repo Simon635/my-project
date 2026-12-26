@@ -115,3 +115,24 @@
 ## 10. Вывод
 
 В ходе лабораторной работы выполнена интеграция ASP.NET Core с PostgreSQL с использованием Entity Framework Core. Реализовано постоянное хранение заявок в реляционной базе данных. Проверка API подтвердила корректную работу операций создания, чтения, назначения исполнителя и изменения статуса. После перезапуска сервера ранее созданная заявка осталась доступной.
+
+## Пример LINQ-запроса и эквивалентного SQL
+
+LINQ:
+
+```csharp
+await db.RepairRequests
+    .AsNoTracking()
+    .Where(x => x.Status == "New")
+    .OrderByDescending(x => x.CreatedAt)
+    .ToListAsync();
+```
+
+Эквивалентный SQL:
+
+```sql
+SELECT number, title, status, created_at
+FROM repair_requests
+WHERE status = 'New'
+ORDER BY created_at DESC;
+```
